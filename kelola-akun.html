@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Kelola Akun Siswa – MAFACO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .page-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .table-container { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: var(--surface2); padding: 12px 16px; text-align: left; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing:.05em; border-bottom: 1px solid var(--border); white-space:nowrap; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background .15s; }
+    tbody tr:hover { background: var(--surface2); }
+    .user-col { display: flex; align-items: center; gap: 12px; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #6366f1); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    .user-info .name { font-weight: 600; font-size: 13px; }
+    .user-info .meta { font-size: 11px; color: var(--text-muted); }
+    .pw-cell { font-family: monospace; font-size: 13px; letter-spacing:.05em; background: var(--surface2); padding: 2px 8px; border-radius: 4px; display:inline-block; }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .search-bar input { flex: 1; min-width: 180px; }
+    .result-info { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    /* Stats */
+    .ka-stats { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+    .ka-stat { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 18px; flex:1; min-width:120px; box-shadow:var(--shadow); text-align:center; }
+    .ka-stat .num { font-size:24px; font-weight:800; color:var(--primary); }
+    .ka-stat .lbl { font-size:11px; color:var(--text-muted); }
+    /* Modal form */
+    .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media(max-width:500px){ .form-row-2{ grid-template-columns:1fr; } }
+    /* action col */
+    .row-actions { display:flex; gap:6px; }
+    /* pw toggle in table */
+    .pw-toggle-btn { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:12px; margin-left:4px; }
+    .pw-toggle-btn:hover { color:var(--primary); }
+    /* role badge */
+    .role-badge { display:inline-flex; align-items:center; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:600; }
+    .role-admin { background:#ede9fe; color:#5b21b6; }
+    .role-siswa { background:var(--primary-light); color:var(--primary); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=&quot;brand-icon&quot;>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span>Admin Panel</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Admin</div>
+      <a class="nav-item" href="dashboard-admin.html"><span class="nav-icon"><i class="fas fa-tachometer-alt"></i></span> Dashboard</a>
+      <a class="nav-item" href="semua-pengajuan.html"><span class="nav-icon"><i class="fas fa-folder-open"></i></span> Semua Pengajuan</a>
+      <a class="nav-item" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>
+      <a class="nav-item" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item active" href="kelola-akun.html"><span class="nav-icon"><i class="fas fa-users"></i></span> Kelola Akun Siswa</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">AY</div>
+        <div class="user-info">
+          <div class="name" id="sbName">Admin</div>
+          <div class="role">Administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title">Kelola Akun Siswa</span>
+      </div>
+      <div class="topbar-right">
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1>Daftar Akun Siswa</h1>
+          <p>Kelola akun siswa — tambah, edit, hapus, dan export data</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="Admin.exportUsers()">
+            <i class="fas fa-file-csv"></i> Export CSV
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openAddModal()">
+            <i class="fas fa-user-plus"></i> Tambah Akun
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="ka-stats" id="kaStats"></div>
+
+      <!-- Search -->
+      <div class="search-bar">
+        <div style="position:relative;flex:1;min-width:180px;">
+          <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;"></i>
+          <input type="text" class="form-control" id="searchInput" placeholder="Cari nama, NISN, kelas..." oninput="renderTable()" style="padding-left:36px;"/>
+        </div>
+        <select class="form-control" id="filterRole" onchange="renderTable()" style="max-width:140px;">
+          <option value="all">Semua Role</option>
+          <option value="siswa">Siswa</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="result-info" id="resultInfo"></div>
+
+      <!-- Table -->
+      <div class="table-container" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama & Info</th>
+              <th>NISN / ID Login</th>
+              <th>Kelas</th>
+              <th>Password</th>
+              <th>Role</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="usersList"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle"><i class="fas fa-user-plus" style="color:var(--primary);margin-right:8px;"></i>Tambah Akun Siswa</h2>
+      <button class="icon-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <input type="hidden" id="editUserId" value=""/>
+
+    <div class="form-group">
+      <label class="form-label">Nama Lengkap <span>*</span></label>
+      <input type="text" id="inputName" class="form-control" placeholder="Contoh: AHMAD FAUZAN" style="text-transform:uppercase;"/>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">NISN <span>*</span></label>
+        <input type="text" id="inputNisn" class="form-control" placeholder="Contoh: 0101019483"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kelas</label>
+        <input type="text" id="inputKelas" class="form-control" placeholder="Contoh: Kelas X-5"/>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">Password <span>*</span></label>
+        <input type="text" id="inputPassword" class="form-control" placeholder="Contoh: AB1234" style="text-transform:uppercase;font-family:monospace;letter-spacing:.08em;"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select id="inputRole" class="form-control">
+          <option value="siswa">Siswa</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="background:var(--primary-light);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--primary);margin-bottom:16px;">
+      <i class="fas fa-info-circle"></i> Setelah disimpan, akun ini langsung bisa digunakan untuk login di halaman login.
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" id="saveBtn" onclick="saveUser()">
+        <i class="fas fa-save"></i> Simpan
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.require('admin');
+  if (!user) return;
+  document.getElementById('sbName').textContent = user.name;
+  document.getElementById('sbAvatar').textContent = user.avatar;
+
+  renderStats();
+  renderTable();
+});
+
+/* ── Stats ─────────────────────────────────── */
+function renderStats() {
+  const all   = UserDB.getAll();
+  const siswa = all.filter(u => u.role === 'siswa').length;
+  const admin = all.filter(u => u.role === 'admin').length;
+  document.getElementById('kaStats').innerHTML = `
+    <div class="ka-stat"><div class="num">${all.length}</div><div class="lbl">Total Akun</div></div>
+    <div class="ka-stat"><div class="num">${siswa}</div><div class="lbl">Siswa</div></div>
+    <div class="ka-stat"><div class="num">${admin}</div><div class="lbl">Admin</div></div>
+  `;
+}
+
+/* ── Table ─────────────────────────────────── */
+function renderTable() {
+  const q      = document.getElementById('searchInput').value.toLowerCase();
+  const role   = document.getElementById('filterRole').value;
+  let users    = UserDB.getAll();
+
+  if (role !== 'all') users = users.filter(u => u.role === role);
+  if (q) users = users.filter(u =>
+    u.name.toLowerCase().includes(q) ||
+    (u.nisn||'').toLowerCase().includes(q) ||
+    (u.kelas||'').toLowerCase().includes(q)
+  );
+
+  document.getElementById('resultInfo').textContent = `Menampilkan ${users.length} akun`;
+
+  const tbody = document.getElementById('usersList');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">🔍</div>Tidak ada akun yang sesuai.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = users.map((u, i) => `
+    <tr>
+      <td style="font-weight:700;color:var(--text-muted);font-size:12px;">${i + 1}</td>
+      <td>
+        <div class="user-col">
+          <div class="user-avatar">${u.avatar || u.name.substring(0,2).toUpperCase()}</div>
+          <div class="user-info">
+            <div class="name">${escHtml(u.name)}</div>
+            <div class="meta">ID #${u.id}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-family:monospace;font-size:12px;">${escHtml(u.nisn || '-')}</td>
+      <td style="font-size:12px;">${escHtml(u.kelas || '-')}</td>
+      <td>
+        <span class="pw-cell" id="pw-${u.id}">••••••</span>
+        <button class="pw-toggle-btn" title="Tampilkan/Sembunyikan" onclick="togglePw(${u.id}, '${escHtml(u.password||'')}')">
+          <i class="fas fa-eye" id="pw-eye-${u.id}"></i>
+        </button>
+      </td>
+      <td><span class="role-badge role-${u.role}">${u.role === 'admin' ? '👑 Admin' : '🎓 Siswa'}</span></td>
+      <td>
+        <div class="row-actions">
+          <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="openEditModal(${u.id})"><i class="fas fa-edit"></i></button>
+          ${u.role !== 'admin' ? `<button class="btn btn-ghost btn-sm btn-icon" title="Hapus" onclick="deleteUser(${u.id})" style="color:var(--danger);border-color:var(--danger);"><i class="fas fa-trash"></i></button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ── Password Toggle ─────────────────────── */
+const pwVisible = {};
+function togglePw(id, pw) {
+  pwVisible[id] = !pwVisible[id];
+  document.getElementById(`pw-${id}`).textContent = pwVisible[id] ? pw : '••••••';
+  document.getElementById(`pw-eye-${id}`).className = pwVisible[id] ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+
+/* ── Modal ───────────────────────────────── */
+function openAddModal() {
+  document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-plus" style="color:var(--primary);margin-right:8px;"></i>Tambah Akun Baru';
+  document.getElementById('editUserId').value = '';
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputNisn').value = '';
+  document.getElementById('inputKelas').value = '';
+  document.getElementById('inputPassword').value = '';
+  document.getElementById('inputRole').value = 'siswa';
+  document.getElementById('saveBtn').innerHTML = '<i class="fas fa-user-plus"></i> Tambah Akun';
+  document.getElementById('userModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const u = UserDB.getById(id);
+  if (!u) return;
+  document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit" style="color:var(--primary);margin-right:8px;"></i>Edit Akun';
+  document.getElementById('editUserId').value = id;
+  document.getElementById('inputName').value = u.name;
+  document.getElementById('inputNisn').value = u.nisn || '';
+  document.getElementById('inputKelas').value = u.kelas || '';
+  document.getElementById('inputPassword').value = u.password || '';
+  document.getElementById('inputRole').value = u.role;
+  document.getElementById('saveBtn').innerHTML = '<i class="fas fa-save"></i> Simpan Perubahan';
+  document.getElementById('userModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('userModal').classList.remove('show');
+}
+
+function saveUser() {
+  const editId  = document.getElementById('editUserId').value;
+  const name    = document.getElementById('inputName').value.trim().toUpperCase();
+  const nisn    = document.getElementById('inputNisn').value.trim();
+  const kelas   = document.getElementById('inputKelas').value.trim();
+  const password= document.getElementById('inputPassword').value.trim().toUpperCase();
+  const role    = document.getElementById('inputRole').value;
+
+  if (!name || !nisn || !password) {
+    UI.toast('Nama, NISN, dan Password wajib diisi!', 'error');
+    return;
+  }
+
+  if (editId) {
+    // Edit mode — cek duplikat NISN selain akun ini sendiri
+    const existing = UserDB.getAll().find(u => u.nisn === nisn && u.id !== parseInt(editId));
+    if (existing) { UI.toast('NISN sudah digunakan akun lain!', 'error'); return; }
+    UserDB.update(parseInt(editId), { name, nisn, kelas, password, role, avatar: name.substring(0,2) });
+    UI.toast('Akun berhasil diperbarui! ✅', 'success');
+  } else {
+    // Add mode — cek duplikat NISN
+    const existing = UserDB.getAll().find(u => u.nisn === nisn);
+    if (existing) { UI.toast('NISN sudah terdaftar!', 'error'); return; }
+    UserDB.add({ name, nisn, kelas, password, role });
+    UI.toast('Akun baru berhasil ditambahkan! 🎉', 'success');
+  }
+
+  closeModal();
+  renderStats();
+  renderTable();
+}
+
+async function deleteUser(id) {
+  const u = UserDB.getById(id);
+  if (!u) return;
+  const ok = await UI.confirm(`Hapus akun "${u.name}"? Tindakan tidak dapat dibatalkan.`);
+  if (!ok) return;
+  UserDB.remove(id);
+  UI.toast('Akun berhasil dihapus.', 'info');
+  renderStats();
+  renderTable();
+}
+
+/* ── ESC close modal ─────────────────────── */
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('userModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+/* ── XSS Guard ───────────────────────────── */
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

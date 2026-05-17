@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Galeri Foto – MAFACO</title>
+  <meta name="description" content="Galeri foto dokumentasi kegiatan dan fasilitas MAN 2 Kota Kediri"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    /* ── UPLOAD AREA ── */
+    .upload-zone {
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      background: var(--primary-light);
+      cursor: pointer;
+      transition: all .3s;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag { background: #bfdbfe40; border-color: var(--primary-dark); transform: scale(1.01); }
+    .upload-zone .upload-icon { font-size: 44px; margin-bottom: 12px; display: block; }
+    .upload-zone h3 { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .upload-zone p { font-size: 13px; color: var(--text-muted); }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+    }
+
+    /* ── PREVIEW UPLOAD ── */
+    .img-preview-wrap { display: none; margin-bottom: 16px; }
+    .img-preview-wrap.show { display: block; }
+    .img-preview {
+      width: 100%; max-height: 240px; object-fit: cover;
+      border-radius: 12px; border: 2px solid var(--border);
+    }
+    .preview-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+    /* ── GALLERY GRID ── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all .3s;
+    }
+    .photo-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .photo-card img {
+      width: 100%; height: 200px; object-fit: cover;
+      display: block; cursor: zoom-in;
+    }
+    .photo-card-body { padding: 14px; }
+    .photo-caption { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .photo-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .photo-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .like-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 99px; padding: 5px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--text-muted); transition: all .2s;
+    }
+    .like-btn:hover { border-color: #f43f5e; color: #f43f5e; }
+    .like-btn.liked { border-color: #f43f5e; color: #f43f5e; background: #fff1f2; }
+    .like-btn.liked i { color: #f43f5e; }
+    .del-btn {
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 14px; padding: 4px 8px;
+      border-radius: 6px; transition: all .2s;
+    }
+    .del-btn:hover { color: var(--danger); background: #fef2f2; }
+
+    /* ── FILTER BAR ── */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .filter-chip {
+      padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      border: 1.5px solid var(--border); background: var(--surface);
+      cursor: pointer; transition: all .2s; color: var(--text-muted);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--primary); background: var(--primary-light); color: var(--primary);
+    }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,.9);
+      z-index: 9999; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .lightbox.show { opacity: 1; pointer-events: all; }
+    .lightbox img {
+      max-width: 90vw; max-height: 85vh; object-fit: contain;
+      border-radius: 10px; box-shadow: 0 0 80px rgba(0,0,0,.8);
+    }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 24px;
+      color: white; font-size: 28px; cursor: pointer;
+      background: none; border: none; transition: transform .2s;
+    }
+    .lightbox-close:hover { transform: scale(1.15); }
+    .lightbox-caption {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      color: white; font-size: 14px; font-weight: 600;
+      background: rgba(0,0,0,.5); padding: 8px 20px; border-radius: 99px;
+    }
+
+    /* ── UPLOAD MODAL ── */
+    .char-limit { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .file-size-warn { font-size: 11px; color: var(--warning); margin-top: 4px; display: none; }
+    .file-size-warn.show { display: block; }
+
+    /* ── STATS BAR ── */
+    .gallery-stats { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+    .gstat { text-align: center; }
+    .gstat .num { font-size: 26px; font-weight: 800; color: var(--primary); }
+    .gstat .lbl { font-size: 11px; color: var(--text-muted); }
+    .gstat-divider { width: 1px; background: var(--border); align-self: stretch; margin: 4px 0; }
+
+    /* ── EMPTY ── */
+    .gallery-empty { text-align: center; padding: 60px 20px; }
+    .gallery-empty .ei { font-size: 60px; margin-bottom: 16px; opacity: .4; }
+    .gallery-empty h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .gallery-empty p { color: var(--text-muted); font-size: 14px; }
+
+    @media(max-width:640px){
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .photo-card img { height: 150px; }
+    }
+    @media(max-width:400px){ .gallery-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=\'brand-icon\'>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span id="sidebarRole">Fasilitas Sekolah</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a class="nav-item" href="dashboard-siswa.html" id="navDashboard"><span class="nav-icon"><i class="fas fa-home"></i></span> Dashboard</a>
+      <a class="nav-item" href="ajukan.html" id="navAjukan" style="display:none"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Ajukan Fasilitas</a>
+      <a class="nav-item" href="daftar-pengajuan.html" id="navDaftar"><span class="nav-icon"><i class="fas fa-list"></i></span> Daftar Pengajuan</a>
+      <a class="nav-item active" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>
+      <div class="nav-section-label" id="navAdminSection" style="display:none">Menu Admin</div>
+      <a class="nav-item" href="semua-pengajuan.html" id="navSemua" style="display:none"><span class="nav-icon"><i class="fas fa-folder-open"></i></span> Semua Pengajuan</a>
+      <a class="nav-item" href="kelola-akun.html" id="navKelola" style="display:none"><span class="nav-icon"><i class="fas fa-users"></i></span> Kelola Akun</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">--</div>
+        <div class="user-info">
+          <div class="name" id="sbName">Loading...</div>
+          <div class="role" id="sbRole">-</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title"><i class="fas fa-images" style="color:var(--primary);margin-right:8px;"></i>Galeri Foto</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-sm" id="btnOpenUpload">
+          <i class="fas fa-cloud-upload-alt"></i> Upload Foto
+        </button>
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <!-- Stats -->
+      <div class="gallery-stats" id="galleryStats">
+        <div class="gstat"><div class="num" id="gTotalPhotos">0</div><div class="lbl">Total Foto</div></div>
+        <div class="gstat-divider"></div>
+        <div class="gstat"><div class="num" id="gTotalLikes">0</div><div class="lbl">Total Like</div></div>
+        <div class="gstat-divider"></div>
+        <div class="gstat"><div class="num" id="gMyPhotos">0</div><div class="lbl">Foto Saya</div></div>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-chip active" data-filter="semua">🖼️ Semua</button>
+        <button class="filter-chip" data-filter="mine">👤 Foto Saya</button>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- Photos render here -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="gallery-empty" id="galleryEmpty" style="display:none">
+        <div class="ei">📷</div>
+        <h3>Belum ada foto</h3>
+        <p>Jadilah yang pertama upload foto untuk galeri MAFACO!</p>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="openUploadModal()">
+          <i class="fas fa-cloud-upload-alt"></i> Upload Foto Pertama
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-header">
+      <h2 class="modal-title"><i class="fas fa-cloud-upload-alt" style="color:var(--primary);margin-right:8px;"></i>Upload Foto</h2>
+      <button class="icon-btn" onclick="closeUploadModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Upload Zone -->
+    <div class="upload-zone" id="uploadZone">
+      <span class="upload-icon">📸</span>
+      <h3>Klik atau seret foto ke sini</h3>
+      <p>Format: JPG, PNG, WEBP • Maks 2MB per foto</p>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif"/>
+    </div>
+
+    <div class="file-size-warn" id="fileSizeWarn">
+      ⚠️ Ukuran file terlalu besar! Maksimal 2MB.
+    </div>
+
+    <!-- Image Preview -->
+    <div class="img-preview-wrap" id="imgPreviewWrap">
+      <img id="imgPreview" class="img-preview" src="" alt="Preview"/>
+      <div class="preview-actions">
+        <button class="btn btn-ghost btn-sm" onclick="clearFile()"><i class="fas fa-trash"></i> Ganti Foto</button>
+      </div>
+    </div>
+
+    <!-- Caption -->
+    <div class="form-group">
+      <label class="form-label">Keterangan Foto <span>*</span></label>
+      <input type="text" id="captionInput" class="form-control" placeholder="Contoh: Kondisi proyektor kelas XII-A yang rusak..." maxlength="100" oninput="document.getElementById('captionCount').textContent=this.value.length+'/100'"/>
+      <div class="char-limit"><span id="captionCount">0/100</span></div>
+    </div>
+
+    <!-- Kategori -->
+    <div class="form-group">
+      <label class="form-label">Kategori</label>
+      <select id="photoKategori" class="form-control">
+        <option value="Dokumentasi">📷 Dokumentasi Umum</option>
+        <option value="Fasilitas">🏫 Kondisi Fasilitas</option>
+        <option value="Kegiatan">🎉 Kegiatan Sekolah</option>
+        <option value="Lainnya">📦 Lainnya</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeUploadModal()">Batal</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" id="uploadBtn" onclick="doUpload()">
+        <i class="fas fa-cloud-upload-alt"></i> Upload
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
+  <img id="lightboxImg" src="" alt=""/>
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentUser = null;
+let currentFilter = 'semua';
+let selectedFile = null;
+let selectedDataUrl = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  currentUser = Auth.require();
+  if (!currentUser) return;
+
+  // Sidebar info
+  document.getElementById('sbName').textContent = currentUser.name;
+  document.getElementById('sbAvatar').textContent = currentUser.avatar;
+  document.getElementById('sbRole').textContent = currentUser.role === 'admin' ? 'Administrator' : 'Siswa · ' + (currentUser.kelas || '');
+
+  // Tampilkan menu sesuai role
+  if (currentUser.role === 'admin') {
+    document.getElementById('navDashboard').href = 'dashboard-admin.html';
+    document.getElementById('sidebarRole').textContent = 'Admin Panel';
+    document.getElementById('navAdminSection').style.display = 'block';
+    document.getElementById('navSemua').style.display = 'flex';
+    document.getElementById('navKelola').style.display = 'flex';
+  } else {
+    document.getElementById('navAjukan').style.display = 'flex';
+  }
+
+  // Filter chips
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilter = chip.dataset.filter;
+      renderGallery();
+    });
+  });
+
+  // Upload button
+  document.getElementById('btnOpenUpload').addEventListener('click', openUploadModal);
+
+  // File input change
+  document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+  // Drag and drop
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+  });
+
+  renderGallery();
+  updateStats();
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  const maxSize = 2 * 1024 * 1024; // 2MB
+  const warn = document.getElementById('fileSizeWarn');
+
+  if (file.size > maxSize) {
+    warn.classList.add('show');
+    return;
+  }
+  warn.classList.remove('show');
+
+  UI.compressImage(file, (compressedDataUrl) => {
+    selectedDataUrl = compressedDataUrl;
+    selectedFile = file;
+    document.getElementById('imgPreview').src = selectedDataUrl;
+    document.getElementById('imgPreviewWrap').classList.add('show');
+    document.getElementById('uploadZone').style.display = 'none';
+  });
+}
+
+function clearFile() {
+  selectedFile = null;
+  selectedDataUrl = null;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('imgPreviewWrap').classList.remove('show');
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('fileSizeWarn').classList.remove('show');
+}
+
+function openUploadModal() {
+  document.getElementById('uploadModal').classList.add('show');
+  clearFile();
+  document.getElementById('captionInput').value = '';
+  document.getElementById('captionCount').textContent = '0/100';
+}
+
+function closeUploadModal() {
+  document.getElementById('uploadModal').classList.remove('show');
+}
+
+function doUpload() {
+  const caption = document.getElementById('captionInput').value.trim();
+  const kategori = document.getElementById('photoKategori').value;
+
+  if (!selectedDataUrl) { UI.toast('Pilih foto terlebih dahulu!', 'error'); return; }
+  if (!caption) { UI.toast('Isi keterangan foto!', 'error'); return; }
+
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengupload...';
+
+  // Simulasi upload (simpan ke localStorage via PhotoDB)
+  setTimeout(() => {
+    PhotoDB.add({
+      src: selectedDataUrl,
+      caption: caption,
+      kategori: kategori,
+      uploadedBy: currentUser.id,
+      uploaderName: currentUser.name,
+      uploaderAvatar: currentUser.avatar,
+    });
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload';
+    closeUploadModal();
+    UI.toast('Foto berhasil diupload! 🎉', 'success');
+    renderGallery();
+    updateStats();
+  }, 800);
+}
+
+function renderGallery() {
+  let photos = PhotoDB.getAll();
+
+  if (currentFilter === 'mine') {
+    photos = photos.filter(p => p.uploadedBy === currentUser.id);
+  }
+
+  // Terbaru dulu
+  photos = photos.slice().reverse();
+
+  const grid = document.getElementById('galleryGrid');
+  const empty = document.getElementById('galleryEmpty');
+
+  if (photos.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = photos.map(p => {
+    const liked = (p.likes || []).includes(currentUser.id);
+    const likeCount = (p.likes || []).length;
+    const isOwner = p.uploadedBy === currentUser.id || currentUser.role === 'admin';
+    const date = new Date(p.uploadedAt).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+
+    return `
+      <div class="photo-card" id="photo-${p.id}">
+        <img src="${p.src}" alt="${p.caption}" loading="lazy" onclick="openLightbox('${p.src}','${escHtml(p.caption)}')"/>
+        <div class="photo-card-body">
+          <div class="photo-caption">${escHtml(p.caption)}</div>
+          <div class="photo-meta">
+            <div class="avatar-circle" style="width:22px;height:22px;font-size:9px;flex-shrink:0;">${p.uploaderAvatar||'?'}</div>
+            <span>${escHtml(p.uploaderName)}</span>
+            <span>•</span><span>${escHtml(p.kategori)}</span>
+            <span>•</span><span>${date}</span>
+          </div>
+          <div class="photo-footer">
+            <button class="like-btn ${liked?'liked':''}" onclick="toggleLike(${p.id}, this)" id="like-${p.id}">
+              <i class="fa${liked?'s':'r'} fa-heart"></i>
+              <span id="like-count-${p.id}">${likeCount}</span>
+            </button>
+            ${isOwner ? `<button class="del-btn" onclick="deletePhoto(${p.id})" title="Hapus foto"><i class="fas fa-trash"></i></button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleLike(photoId, btn) {
+  const result = PhotoDB.toggleLike(photoId, currentUser.id);
+  if (!result.ok) return;
+
+  btn.classList.toggle('liked', result.liked);
+  const icon = btn.querySelector('i');
+  icon.className = result.liked ? 'fas fa-heart' : 'far fa-heart';
+  document.getElementById(`like-count-${photoId}`).textContent = result.count;
+  updateStats();
+}
+
+function deletePhoto(photoId) {
+  UI.confirm('Hapus foto ini? Tindakan tidak dapat dibatalkan.').then(ok => {
+    if (!ok) return;
+    PhotoDB.remove(photoId);
+    renderGallery();
+    updateStats();
+    UI.toast('Foto berhasil dihapus.', 'info');
+  });
+}
+
+function updateStats() {
+  const all = PhotoDB.getAll();
+  const totalLikes = all.reduce((s, p) => s + (p.likes||[]).length, 0);
+  const myPhotos = all.filter(p => p.uploadedBy === currentUser.id).length;
+  document.getElementById('gTotalPhotos').textContent = all.length;
+  document.getElementById('gTotalLikes').textContent = totalLikes;
+  document.getElementById('gMyPhotos').textContent = myPhotos;
+}
+
+function openLightbox(src, caption) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCaption').textContent = caption;
+  document.getElementById('lightbox').classList.add('show');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// Escape HTML to prevent XSS
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ESC key to close lightbox
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeLightbox(); closeUploadModal(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard Siswa – MAFACO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .welcome-banner{
+      background:linear-gradient(135deg,#3b82f6,#6366f1);
+      border-radius:16px;padding:28px 28px 0;color:#fff;
+      margin-bottom:28px;overflow:hidden;position:relative;
+    }
+    .wb-content{position:relative;z-index:1;}
+    .wb-greeting{font-size:13px;opacity:.85;margin-bottom:4px;}
+    .wb-name{font-size:24px;font-weight:800;margin-bottom:8px;}
+    .wb-sub{font-size:13px;opacity:.8;margin-bottom:20px;}
+    .wb-actions{display:flex;gap:10px;flex-wrap:wrap;}
+    .btn-white{background:#fff;color:#3b82f6;font-weight:700;}
+    .btn-white:hover{background:#eff6ff;}
+    .btn-outline-white{background:transparent;border:1.5px solid rgba(255,255,255,.5);color:#fff;}
+    .btn-outline-white:hover{background:rgba(255,255,255,.1);}
+    .wb-illo{position:absolute;right:24px;bottom:0;font-size:100px;opacity:.15;line-height:1;}
+    .section-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+    .recent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+    .quick-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:28px;}
+    .quick-card{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:12px;padding:18px 14px;text-align:center;
+      cursor:pointer;transition:all .2s;box-shadow:var(--shadow);
+      text-decoration:none;color:var(--text);display:block;
+    }
+    .quick-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+    .quick-card .qc-icon{font-size:28px;margin-bottom:8px;}
+    .quick-card .qc-label{font-size:13px;font-weight:600;}
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=&quot;brand-icon&quot;>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span>Fasilitas Sekolah</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a class="nav-item active" href="dashboard-siswa.html">
+        <span class="nav-icon"><i class="fas fa-home"></i></span> Dashboard
+      </a>
+      <a class="nav-item" href="ajukan.html">
+        <span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Ajukan Fasilitas
+      </a>
+      <a class="nav-item" href="daftar-pengajuan.html">
+        <span class="nav-icon"><i class="fas fa-list"></i></span> Daftar Pengajuan
+      </a>
+      <a class="nav-item" href="galeri.html">
+        <span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto
+      </a>
+      <a class="nav-item" href="leaderboard.html">
+        <span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">--</div>
+        <div class="user-info">
+          <div class="name" id="sbName">Loading...</div>
+          <div class="role" id="sbRole">Siswa</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+        <button class="btn btn-primary btn-sm" onclick="window.location.href='ajukan.html'">
+          <i class="fas fa-plus"></i> Ajukan
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div class="wb-content">
+          <div class="wb-greeting" id="greeting">Selamat pagi,</div>
+          <div class="wb-name" id="wbName">--</div>
+          <div class="wb-sub" id="wbKelas">--</div>
+          <div class="wb-actions">
+            <a href="ajukan.html" class="btn btn-white btn-sm"><i class="fas fa-plus"></i> Buat Pengajuan</a>
+            <a href="daftar-pengajuan.html" class="btn btn-outline-white btn-sm"><i class="fas fa-list"></i> Lihat Semua</a>
+          </div>
+        </div>
+        <div class="wb-illo">📋</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom:28px;">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-file-alt"></i></div>
+          <div class="stat-info">
+            <div class="number" id="sTotalSaya">0</div>
+            <div class="label">Pengajuan Saya</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+          <div class="stat-info">
+            <div class="number" id="sAktif">0</div>
+            <div class="label">Sedang Diproses</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info">
+            <div class="number" id="sDisetujui">0</div>
+            <div class="label">Disetujui</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-thumbs-up"></i></div>
+          <div class="stat-info">
+            <div class="number" id="sTotalVote">0</div>
+            <div class="label">Total Vote Saya</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access -->
+      <div class="section-title"><i class="fas fa-bolt" style="color:#f59e0b;"></i> Akses Cepat</div>
+      <div class="quick-links">
+        <a class="quick-card" href="ajukan.html">
+          <div class="qc-icon">📝</div>
+          <div class="qc-label">Ajukan Fasilitas</div>
+        </a>
+        <a class="quick-card" href="daftar-pengajuan.html">
+          <div class="qc-icon">📋</div>
+          <div class="qc-label">Daftar Pengajuan</div>
+        </a>
+        <a class="quick-card" href="leaderboard.html">
+          <div class="qc-icon">🏆</div>
+          <div class="qc-label">Leaderboard</div>
+        </a>
+        <a class="quick-card" href="daftar-pengajuan.html?filter=mine">
+          <div class="qc-icon">👤</div>
+          <div class="qc-label">Pengajuan Saya</div>
+        </a>
+      </div>
+
+      <!-- Recent Submissions -->
+      <div class="section-title"><i class="fas fa-history" style="color:#3b82f6;"></i> Pengajuan Terbaru</div>
+      <div class="recent-grid" id="recentGrid">
+        <div class="empty-state"><div class="icon">📭</div><h3>Belum ada data</h3></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = Auth.require('siswa');
+    if (!user) return;
+
+    // Set user info
+    document.getElementById('sbName').textContent = user.name;
+    document.getElementById('sbAvatar').textContent = user.avatar;
+    document.getElementById('sbRole').textContent = 'Siswa · ' + (user.kelas||'');
+    document.getElementById('wbName').textContent = user.name;
+    document.getElementById('wbKelas').textContent = user.kelas || '';
+
+    // Greeting
+    const h = new Date().getHours();
+    const g = h<11?'Selamat pagi,':h<15?'Selamat siang,':h<18?'Selamat sore,':'Selamat malam,';
+    document.getElementById('greeting').textContent = g;
+
+    // Stats
+    const mine = DB.byUser(user.id);
+    const totalVotes = mine.reduce((s,p)=>s+p.votes.length,0);
+    document.getElementById('sTotalSaya').textContent = mine.length;
+    document.getElementById('sAktif').textContent = mine.filter(p=>p.status==='pending').length;
+    document.getElementById('sDisetujui').textContent = mine.filter(p=>p.status==='approved').length;
+    document.getElementById('sTotalVote').textContent = totalVotes;
+
+    // Recent (last 3)
+    const recent = DB.all().slice(-3).reverse();
+    const grid = document.getElementById('recentGrid');
+    if (!recent.length) return;
+    grid.innerHTML = recent.map(p => `
+      <div class="facility-card">
+        <div class="facility-header">
+          <div class="facility-name">${UI.catIcon(p.kategori)} ${p.namaFasilitas}</div>
+          ${UI.badge(p.status)}
+        </div>
+        <div class="facility-meta">
+          <span class="category-tag">${p.kategori||'Lainnya'}</span>
+          <span style="font-size:11px;color:var(--text-muted);">${UI.fmtDate(p.tanggal)}</span>
+        </div>
+        ${p.buktiFoto ? `<div style="margin-top:8px;margin-bottom:8px;"><img src="${p.buktiFoto}" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:zoom-in;" onclick="UI.openLightbox('${p.buktiFoto}')"/></div>` : ''}
+        <p class="facility-desc">${p.deskripsi}</p>
+        <div class="facility-footer">
+          <div class="submitter"><i class="fas fa-user" style="font-size:11px;"></i> ${p.pengajuName}</div>
+          <div class="vote-section">
+            <i class="fas fa-thumbs-up" style="color:var(--primary);font-size:13px;"></i>
+            <span class="vote-count">${p.votes.length} dukungan</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  });
+</script>
+</body>
+</html>

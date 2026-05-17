@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Semua Pengajuan – MAFACO Admin</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center;}
+    .filter-btn{padding:6px 14px;border-radius:99px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+    .filter-btn:hover,.filter-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary);}
+    .search-wrap{position:relative;flex:1;min-width:180px;}
+    .search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;}
+    .search-wrap input{padding-left:36px;}
+    .tbl-actions{display:flex;gap:6px;}
+    .status-select{padding:4px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;}
+    .result-info{font-size:13px;color:var(--text-muted);margin-bottom:14px;}
+    .detail-modal-body{display:flex;flex-direction:column;gap:12px;}
+    .detail-row{display:flex;gap:10px;}
+    .detail-key{width:120px;flex-shrink:0;font-size:12px;font-weight:600;color:var(--text-muted);}
+    .detail-val{font-size:13px;flex:1;}
+    tr.row-approved td{background:rgba(16,185,129,.04);}
+    tr.row-rejected td{background:rgba(239,68,68,.04);}
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=&quot;brand-icon&quot;>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span>Admin Panel</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Admin</div>
+      <a class="nav-item" href="dashboard-admin.html"><span class="nav-icon"><i class="fas fa-tachometer-alt"></i></span> Dashboard</a>
+      <a class="nav-item active" href="semua-pengajuan.html"><span class="nav-icon"><i class="fas fa-folder-open"></i></span> Semua Pengajuan</a>
+      <a class="nav-item" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>
+      <a class="nav-item" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item" href="kelola-akun.html"><span class="nav-icon"><i class="fas fa-users"></i></span> Kelola Akun Siswa</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">HW</div>
+        <div class="user-info"><div class="name" id="sbName">Admin</div><div class="role">Wakil Kepsek Sarpras</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title">Kelola Semua Pengajuan</span>
+      </div>
+      <div class="topbar-right">
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <h1>Manajemen Pengajuan</h1>
+        <p>Tinjau, setujui, tolak, atau hapus pengajuan fasilitas dari siswa</p>
+      </div>
+
+      <!-- Stats mini -->
+      <div class="stats-grid" style="margin-bottom:22px;" id="miniStats"></div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" class="form-control" id="searchInput" placeholder="Cari nama, pengaju, kategori..." oninput="render()"/>
+        </div>
+        <select class="status-select" id="sortSel" onchange="render()">
+          <option value="newest">Terbaru</option>
+          <option value="votes">Vote Terbanyak</option>
+          <option value="oldest">Terlama</option>
+        </select>
+      </div>
+      <div class="filter-bar" style="margin-top:-6px;">
+        <span class="filter-btn active" data-f="all" onclick="setF('all')">Semua</span>
+        <span class="filter-btn" data-f="pending" onclick="setF('pending')">⏳ Menunggu</span>
+        <span class="filter-btn" data-f="approved" onclick="setF('approved')">✅ Disetujui</span>
+        <span class="filter-btn" data-f="rejected" onclick="setF('rejected')">❌ Ditolak</span>
+      </div>
+
+      <div class="result-info" id="resultInfo"></div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table id="mainTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Fasilitas</th>
+                <th>Kategori</th>
+                <th>Pengaju</th>
+                <th>Tanggal</th>
+                <th>Vote</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Detail Pengajuan</div>
+      <button class="icon-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="detail-modal-body" id="modalBody"></div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;" id="modalActions"></div>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentFilter = 'all';
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.require('admin');
+  if (!user) return;
+  document.getElementById('sbName').textContent = user.name;
+  document.getElementById('sbAvatar').textContent = user.avatar;
+  renderStats();
+  render();
+});
+
+function renderStats() {
+  const s = DB.stats();
+  document.getElementById('miniStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-inbox"></i></div><div class="stat-info"><div class="number">${s.total}</div><div class="label">Total</div></div></div>
+    <div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-clock"></i></div><div class="stat-info"><div class="number">${s.pending}</div><div class="label">Menunggu</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><div class="number">${s.approved}</div><div class="label">Disetujui</div></div></div>
+    <div class="stat-card"><div class="stat-icon red"><i class="fas fa-times-circle"></i></div><div class="stat-info"><div class="number">${s.rejected}</div><div class="label">Ditolak</div></div></div>
+  `;
+}
+
+function setF(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.f===f));
+  render();
+}
+
+function render() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSel').value;
+  let data   = DB.all();
+
+  if (currentFilter !== 'all') data = data.filter(p => p.status === currentFilter);
+  if (q) data = data.filter(p =>
+    p.namaFasilitas.toLowerCase().includes(q) ||
+    p.pengajuName.toLowerCase().includes(q) ||
+    (p.kategori||'').toLowerCase().includes(q)
+  );
+  if (sort==='newest') data.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  else if (sort==='oldest') data.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  else if (sort==='votes') data.sort((a,b)=>b.votes.length-a.votes.length);
+
+  document.getElementById('resultInfo').textContent = `Menampilkan ${data.length} pengajuan`;
+
+  const tbody = document.getElementById('tableBody');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state" style="padding:40px 0;"><div class="icon">📭</div><h3>Tidak ada data</h3></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.map((p,i) => `
+    <tr class="row-${p.status}">
+      <td style="font-weight:700;color:var(--text-muted);">${i+1}</td>
+      <td>
+        <div style="font-weight:700;font-size:13px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${UI.catIcon(p.kategori)} ${p.namaFasilitas}</div>
+      </td>
+      <td><span class="category-tag" style="font-size:11px;">${p.kategori||'Lainnya'}</span></td>
+      <td style="font-size:13px;">${p.pengajuName}</td>
+      <td style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${UI.fmtDate(p.tanggal)}</td>
+      <td>
+        <span style="font-weight:800;color:var(--primary);font-size:14px;">${p.votes.length}</span>
+        <span style="font-size:11px;color:var(--text-muted);"> vote</span>
+      </td>
+      <td>${UI.badge(p.status)}</td>
+      <td>
+        <div class="tbl-actions">
+          <button class="btn btn-ghost btn-sm btn-icon" title="Detail" onclick="showDetail(${p.id})"><i class="fas fa-eye"></i></button>
+          ${p.status!=='approved'?`<button class="btn btn-success btn-sm btn-icon" title="Setujui" onclick="doStatus(${p.id},'approved')"><i class="fas fa-check"></i></button>`:''}
+          ${p.status!=='rejected'?`<button class="btn btn-danger btn-sm btn-icon" title="Tolak" onclick="doStatus(${p.id},'rejected')"><i class="fas fa-times"></i></button>`:''}
+          <button class="btn btn-ghost btn-sm btn-icon" title="Hapus" onclick="doDelete(${p.id})" style="color:var(--danger);border-color:var(--danger);"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function doStatus(id, status) {
+  DB.update(id, {status});
+  UI.toast(status==='approved' ? '✅ Pengajuan disetujui!' : '❌ Pengajuan ditolak.', status==='approved'?'success':'info');
+  renderStats(); render();
+}
+
+async function doDelete(id) {
+  const ok = await UI.confirm('Hapus pengajuan ini secara permanen?');
+  if (!ok) return;
+  DB.del(id);
+  UI.toast('Pengajuan dihapus.','info');
+  renderStats(); render();
+}
+
+function showDetail(id) {
+  const p = DB.byId(id);
+  if (!p) return;
+  document.getElementById('modalTitle').textContent = p.namaFasilitas;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="detail-row"><div class="detail-key">ID</div><div class="detail-val">#${p.id}</div></div>
+    <div class="detail-row"><div class="detail-key">Fasilitas</div><div class="detail-val" style="font-weight:700;">${p.namaFasilitas}</div></div>
+    <div class="detail-row"><div class="detail-key">Kategori</div><div class="detail-val"><span class="category-tag">${p.kategori||'Lainnya'}</span></div></div>
+    <div class="detail-row"><div class="detail-key">Pengaju</div><div class="detail-val">${p.pengajuName}</div></div>
+    <div class="detail-row"><div class="detail-key">Tanggal</div><div class="detail-val">${UI.fmtDate(p.tanggal)}</div></div>
+    <div class="detail-row"><div class="detail-key">Status</div><div class="detail-val">${UI.badge(p.status)}</div></div>
+    <div class="detail-row"><div class="detail-key">Dukungan</div><div class="detail-val" style="font-weight:800;color:var(--primary);font-size:16px;">${p.votes.length} vote</div></div>
+    <div class="detail-row"><div class="detail-key">Deskripsi</div><div class="detail-val" style="line-height:1.6;color:var(--text-muted);">${p.deskripsi}</div></div>
+    ${p.buktiFoto ? `<div class="detail-row"><div class="detail-key">Bukti Foto</div><div class="detail-val"><img src="${p.buktiFoto}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:zoom-in;" onclick="UI.openLightbox('${p.buktiFoto}')"/></div></div>` : ''}
+  `;
+  document.getElementById('modalActions').innerHTML = `
+    ${p.status!=='approved'?`<button class="btn btn-success" onclick="doStatus(${p.id},'approved');closeModal()"><i class="fas fa-check"></i> Setujui</button>`:''}
+    ${p.status!=='rejected'?`<button class="btn btn-danger" onclick="doStatus(${p.id},'rejected');closeModal()"><i class="fas fa-times"></i> Tolak</button>`:''}
+    <button class="btn btn-ghost" onclick="closeModal()">Tutup</button>
+  `;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('show');
+}
+
+function exportCSV() {
+  const data = DB.all();
+  const hdr = ['ID','Fasilitas','Kategori','Pengaju','Tanggal','Vote','Status'];
+  const rows = data.map(p=>[p.id,`"${p.namaFasilitas}"`,p.kategori||'',p.pengajuName,p.tanggal,p.votes.length,p.status]);
+  const csv = [hdr.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `MAFACO_Export_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  UI.toast('Data berhasil diexport! 📊','success');
+}
+
+// Close modal on overlay click
+document.getElementById('detailModal').addEventListener('click', function(e){
+  if(e.target===this) closeModal();
+});
+</script>
+</body>
+</html>

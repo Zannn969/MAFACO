@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard Admin – MAFACO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .welcome-banner{
+      background:linear-gradient(135deg,#1e293b,#334155);
+      border-radius:16px;padding:28px;color:#fff;margin-bottom:28px;position:relative;overflow:hidden;
+    }
+    [data-theme="dark"] .welcome-banner{background:linear-gradient(135deg,#1e3a5f,#1e293b);}
+    .wb-illo{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.15;}
+    .wb-tag{display:inline-block;background:rgba(99,102,241,.3);color:#a5b4fc;border-radius:99px;padding:3px 12px;font-size:11px;font-weight:600;margin-bottom:10px;}
+    .wb-name{font-size:22px;font-weight:800;margin-bottom:6px;}
+    .wb-sub{font-size:13px;opacity:.7;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+    @media(max-width:640px){.two-col{grid-template-columns:1fr;}}
+    .section-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .lb-mini{display:flex;flex-direction:column;gap:8px;}
+    .lb-mini-row{
+      display:flex;align-items:center;gap:12px;
+      padding:10px 12px;border-radius:10px;
+      background:var(--surface2);transition:background .2s;
+    }
+    .lb-mini-row:hover{background:var(--border);}
+    .lmr-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;background:var(--border);color:var(--text-muted);}
+    .rank-1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;}
+    .rank-2{background:linear-gradient(135deg,#9ca3af,#6b7280);color:#fff;}
+    .rank-3{background:linear-gradient(135deg,#d97706,#b45309);color:#fff;}
+    .lmr-name{flex:1;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .lmr-votes{font-size:13px;font-weight:700;color:var(--primary);white-space:nowrap;}
+    .pending-list{display:flex;flex-direction:column;gap:10px;}
+    .pend-row{
+      display:flex;align-items:center;gap:12px;padding:12px 14px;
+      border-radius:10px;border:1px solid var(--border);background:var(--surface);
+    }
+    .pend-info{flex:1;min-width:0;}
+    .pend-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .pend-sub{font-size:11px;color:var(--text-muted);}
+    .pend-actions{display:flex;gap:6px;flex-shrink:0;}
+    .chart-bar-wrap{margin-top:16px;}
+    .cbar-row{margin-bottom:12px;}
+    .cbar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+    .cbar-track{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+    .cbar-fill{height:100%;border-radius:99px;transition:width .8s ease;}
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=&quot;brand-icon&quot;>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span>Admin Panel</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Admin</div>
+      <a class="nav-item active" href="dashboard-admin.html">
+        <span class="nav-icon"><i class="fas fa-tachometer-alt"></i></span> Dashboard
+      </a>
+      <a class="nav-item" href="semua-pengajuan.html">
+        <span class="nav-icon"><i class="fas fa-folder-open"></i></span> Semua Pengajuan
+      </a>
+      <a class="nav-item" href="leaderboard.html">
+        <span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard
+      </a>
+      <a class="nav-item" href="galeri.html">
+        <span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto
+      </a>
+      <a class="nav-item" href="kelola-akun.html">
+        <span class="nav-icon"><i class="fas fa-users"></i></span> Kelola Akun Siswa
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">HW</div>
+        <div class="user-info">
+          <div class="name" id="sbName">Admin</div>
+          <div class="role">Wakil Kepsek Sarpras</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title">Dashboard Admin</span>
+      </div>
+      <div class="topbar-right">
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <!-- Welcome -->
+      <div class="welcome-banner">
+        <div class="wb-tag">👑 Administrator</div>
+        <div class="wb-name" id="wbName">Pak Admin</div>
+        <div class="wb-sub">Wakil Kepala Sekolah Bidang Sarana &amp; Prasarana</div>
+        <div class="wb-illo">🏫</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom:28px;">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-inbox"></i></div>
+          <div class="stat-info"><div class="number" id="sTotal">0</div><div class="label">Total Pengajuan</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+          <div class="stat-info"><div class="number" id="sPending">0</div><div class="label">Menunggu Review</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info"><div class="number" id="sApproved">0</div><div class="label">Disetujui</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+          <div class="stat-info"><div class="number" id="sRejected">0</div><div class="label">Ditolak</div></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Top Leaderboard -->
+        <div class="card">
+          <div class="section-title">
+            <span><i class="fas fa-trophy" style="color:#f59e0b;"></i> Top Pengajuan</span>
+            <a href="leaderboard.html" style="font-size:12px;color:var(--primary);font-weight:500;">Lihat semua →</a>
+          </div>
+          <div class="lb-mini" id="lbMini"></div>
+        </div>
+
+        <!-- Status Chart -->
+        <div class="card">
+          <div class="section-title"><i class="fas fa-chart-bar" style="color:#6366f1;"></i> Distribusi Status</div>
+          <div class="chart-bar-wrap" id="chartBars"></div>
+        </div>
+      </div>
+
+      <!-- Pending Actions -->
+      <div style="margin-top:24px;">
+        <div class="section-title">
+          <span><i class="fas fa-bell" style="color:#ef4444;"></i> Menunggu Persetujuan</span>
+          <a href="semua-pengajuan.html" style="font-size:12px;color:var(--primary);font-weight:500;">Lihat semua →</a>
+        </div>
+        <div class="pending-list" id="pendingList"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.require('admin');
+  if (!user) return;
+  document.getElementById('sbName').textContent = user.name;
+  document.getElementById('sbAvatar').textContent = user.avatar;
+  document.getElementById('wbName').textContent = user.name;
+
+  const st = DB.stats();
+  document.getElementById('sTotal').textContent = st.total;
+  document.getElementById('sPending').textContent = st.pending;
+  document.getElementById('sApproved').textContent = st.approved;
+  document.getElementById('sRejected').textContent = st.rejected;
+
+  // Leaderboard top 5
+  const lb = DB.leaderboard().slice(0,5);
+  document.getElementById('lbMini').innerHTML = lb.map((p,i) => `
+    <div class="lb-mini-row">
+      <div class="lmr-rank ${i<3?'rank-'+(i+1):''}">${i+1}</div>
+      <div class="lmr-name">${p.namaFasilitas}</div>
+      <div class="lmr-votes"><i class="fas fa-thumbs-up" style="font-size:11px;margin-right:4px;"></i>${p.votes.length}</div>
+    </div>
+  `).join('') || '<p style="color:var(--text-muted);font-size:13px;">Belum ada data.</p>';
+
+  // Status chart
+  const bars = [
+    {label:'Menunggu', val:st.pending, color:'#f59e0b'},
+    {label:'Disetujui', val:st.approved, color:'#10b981'},
+    {label:'Ditolak', val:st.rejected, color:'#ef4444'},
+  ];
+  const max = Math.max(st.total,1);
+  document.getElementById('chartBars').innerHTML = bars.map(b => `
+    <div class="cbar-row">
+      <div class="cbar-label"><span>${b.label}</span><span style="font-weight:700;">${b.val}</span></div>
+      <div class="cbar-track">
+        <div class="cbar-fill" style="width:${(b.val/max*100).toFixed(1)}%;background:${b.color};"></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Pending list
+  const pending = DB.all().filter(p=>p.status==='pending').slice(0,4);
+  const pList = document.getElementById('pendingList');
+  if (!pending.length) {
+    pList.innerHTML = '<div class="empty-state" style="padding:30px 0;"><div class="icon">✅</div><h3>Semua sudah diproses!</h3></div>';
+    return;
+  }
+  pList.innerHTML = pending.map(p => `
+    <div class="pend-row">
+      <div class="pend-info">
+        <div class="pend-name">${p.namaFasilitas}</div>
+        <div class="pend-sub">Oleh ${p.pengajuName} · ${UI.fmtDate(p.tanggal)} · 👍 ${p.votes.length} vote</div>
+        ${p.buktiFoto ? `<div style="margin-top:6px;"><a href="${p.buktiFoto}" target="_blank" style="font-size:11px;color:var(--primary);text-decoration:none;"><i class="fas fa-image"></i> Lihat Bukti Foto</a></div>` : ''}
+      </div>
+      <div class="pend-actions">
+        <button class="btn btn-success btn-sm" onclick="approve(${p.id})"><i class="fas fa-check"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="reject(${p.id})"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+  `).join('');
+});
+
+function approve(id) {
+  DB.update(id, {status:'approved'});
+  UI.toast('Pengajuan disetujui!', 'success');
+  setTimeout(() => location.reload(), 800);
+}
+function reject(id) {
+  DB.update(id, {status:'rejected'});
+  UI.toast('Pengajuan ditolak.', 'info');
+  setTimeout(() => location.reload(), 800);
+}
+</script>
+</body>
+</html>

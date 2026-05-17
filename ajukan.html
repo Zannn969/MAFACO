@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Ajukan Fasilitas – MAFACO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .form-card{max-width:700px;margin:0 auto;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    @media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+    .char-count{font-size:11px;color:var(--text-muted);float:right;margin-top:2px;}
+    .preview-box{margin-top:24px;border:1.5px dashed var(--border);border-radius:12px;padding:20px;background:var(--surface2);display:none;}
+    .preview-box.show{display:block;animation:fade .3s ease;}
+    .preview-label{font-size:12px;font-weight:700;color:var(--primary);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;}
+    .success-screen{text-align:center;padding:60px 20px;display:none;}
+    .success-screen.show{display:block;}
+    .success-icon{font-size:64px;margin-bottom:16px;animation:bounceIn .5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;}
+    @keyframes bounceIn{0%{transform:scale(0);opacity:0;}50%{transform:scale(1.2);}100%{transform:scale(1);opacity:1;}}
+    
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+      background: var(--primary-light);
+      cursor: pointer;
+      transition: all .3s;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag { background: #bfdbfe40; border-color: var(--primary-dark); transform: scale(1.01); }
+    .upload-zone .upload-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+    .upload-zone h3 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .upload-zone p { font-size: 12px; color: var(--text-muted); }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+    }
+    .img-preview-wrap { display: none; margin-top: 10px; }
+    .img-preview-wrap.show { display: block; }
+    .img-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; border: 2px solid var(--border); }
+    .preview-actions { display: flex; gap: 10px; margin-top: 8px; justify-content: center; }
+    .file-size-warn { font-size: 11px; color: var(--warning); margin-top: 4px; display: none; }
+    .file-size-warn.show { display: block; }
+
+    .steps{display:flex;gap:0;margin-bottom:28px;}
+    .step{flex:1;text-align:center;position:relative;}
+    .step:not(:last-child)::after{
+      content:'';position:absolute;top:16px;left:50%;width:100%;height:2px;
+      background:var(--border);z-index:0;
+    }
+    .step.done::after{background:var(--primary);}
+    .step-dot{
+      width:32px;height:32px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:700;margin:0 auto 6px;
+      background:var(--surface2);border:2px solid var(--border);
+      color:var(--text-muted);position:relative;z-index:1;
+    }
+    .step.done .step-dot{background:var(--primary);border-color:var(--primary);color:#fff;}
+    .step.active .step-dot{border-color:var(--primary);color:var(--primary);}
+    .step-label{font-size:11px;color:var(--text-muted);font-weight:500;}
+    .step.done .step-label,.step.active .step-label{color:var(--primary);font-weight:600;}
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=&quot;brand-icon&quot;>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span>Fasilitas Sekolah</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a class="nav-item" href="dashboard-siswa.html"><span class="nav-icon"><i class="fas fa-home"></i></span> Dashboard</a>
+      <a class="nav-item active" href="ajukan.html"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Ajukan Fasilitas</a>
+      <a class="nav-item" href="daftar-pengajuan.html"><span class="nav-icon"><i class="fas fa-list"></i></span> Daftar Pengajuan</a>
+      <a class="nav-item" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">--</div>
+        <div class="user-info"><div class="name" id="sbName">Loading...</div><div class="role" id="sbRole">Siswa</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title">Ajukan Fasilitas</span>
+      </div>
+      <div class="topbar-right">
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <h1>Formulir Pengajuan Fasilitas</h1>
+        <p>Isi formulir di bawah untuk mengajukan kebutuhan fasilitas sekolah</p>
+      </div>
+
+      <!-- Steps indicator -->
+      <div class="steps" id="steps">
+        <div class="step active" id="s1"><div class="step-dot">1</div><div class="step-label">Isi Form</div></div>
+        <div class="step" id="s2"><div class="step-dot">2</div><div class="step-label">Preview</div></div>
+        <div class="step" id="s3"><div class="step-dot">✓</div><div class="step-label">Selesai</div></div>
+      </div>
+
+      <div class="card form-card" id="formContainer">
+        <form id="ajukanForm">
+          <div class="form-group">
+            <label class="form-label">Nama Fasilitas <span>*</span></label>
+            <input type="text" id="fasilitas" class="form-control" placeholder="Contoh: Proyektor Ruang Kelas XII" maxlength="80" required/>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Kategori</label>
+              <select id="kategori" class="form-control">
+                <option value="Elektronik">💻 Elektronik</option>
+                <option value="Furnitur">🪑 Furnitur</option>
+                <option value="HVAC">❄️ HVAC (AC/Kipas)</option>
+                <option value="Jaringan">📶 Jaringan/WiFi</option>
+                <option value="Olahraga">⚽ Olahraga</option>
+                <option value="Kebersihan">🧹 Kebersihan</option>
+                <option value="Keamanan">🔒 Keamanan</option>
+                <option value="Lainnya">📦 Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal Pengajuan</label>
+              <input type="date" id="tanggal" class="form-control"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Deskripsi <span>*</span> <span class="char-count" id="descCount">0/500</span></label>
+            <textarea id="deskripsi" class="form-control" placeholder="Jelaskan kebutuhan fasilitas secara detail..." maxlength="500" required
+              oninput="document.getElementById('descCount').textContent=this.value.length+'/500'"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bukti Foto <span>*</span></label>
+            <div class="upload-zone" id="uploadZone">
+              <span class="upload-icon">📸</span>
+              <h3>Klik atau seret foto bukti</h3>
+              <p>Format: JPG, PNG, WEBP • Maks 2MB</p>
+              <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" required/>
+            </div>
+            <div class="file-size-warn" id="fileSizeWarn">⚠️ Ukuran file terlalu besar! Maksimal 2MB.</div>
+            <div class="img-preview-wrap" id="imgPreviewWrap">
+              <img id="imgPreview" class="img-preview" src="" alt="Preview"/>
+              <div class="preview-actions">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearFile()"><i class="fas fa-trash"></i> Hapus Foto</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="preview-box" id="previewBox">
+            <div class="preview-label">👁 Preview Pengajuan</div>
+            <div class="facility-header" style="margin-bottom:8px;">
+              <div class="facility-name" id="pvName" style="font-weight:700;">-</div>
+            </div>
+            <div class="facility-meta" style="margin-bottom:8px;">
+              <span class="category-tag" id="pvKat">-</span>
+              <span style="font-size:11px;color:var(--text-muted);" id="pvDate">-</span>
+            </div>
+            <div id="pvImgWrap" style="display:none;margin-bottom:12px;">
+              <img id="pvImg" src="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border);"/>
+            </div>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.6;" id="pvDesc">-</p>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+            <button type="button" class="btn btn-ghost" onclick="showPreview()"><i class="fas fa-eye"></i> Preview</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn"><i class="fas fa-paper-plane"></i> Kirim Pengajuan</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Success Screen -->
+      <div class="success-screen card form-card" id="successScreen">
+        <div class="success-icon">🎉</div>
+        <h2 style="font-size:22px;font-weight:800;margin-bottom:10px;">Pengajuan Terkirim!</h2>
+        <p style="color:var(--text-muted);margin-bottom:28px;font-size:14px;line-height:1.6;">
+          Pengajuan fasilitasmu telah berhasil dikirim dan akan segera diproses oleh admin.
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="daftar-pengajuan.html" class="btn btn-primary"><i class="fas fa-list"></i> Lihat Daftar</a>
+          <button class="btn btn-ghost" onclick="resetForm()"><i class="fas fa-plus"></i> Ajukan Lagi</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+let selectedDataUrl = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.require('siswa');
+  if (!user) return;
+  document.getElementById('sbName').textContent = user.name;
+  document.getElementById('sbAvatar').textContent = user.avatar;
+  document.getElementById('sbRole').textContent = 'Siswa · ' + (user.kelas||'');
+  document.getElementById('tanggal').value = new Date().toISOString().slice(0,10);
+
+  document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file) { document.getElementById('fileInput').files = e.dataTransfer.files; processFile(file); }
+  });
+
+  document.getElementById('ajukanForm').onsubmit = function(e) {
+    e.preventDefault();
+    if (!selectedDataUrl) {
+      UI.toast('Mohon unggah bukti foto terlebih dahulu!', 'error');
+      return;
+    }
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+
+    setTimeout(() => {
+      DB.add({
+        pengajuId: user.id,
+        pengajuName: user.name,
+        namaFasilitas: document.getElementById('fasilitas').value.trim(),
+        kategori: document.getElementById('kategori').value,
+        tanggal: document.getElementById('tanggal').value,
+        deskripsi: document.getElementById('deskripsi').value.trim(),
+        buktiFoto: selectedDataUrl
+      });
+      
+      document.getElementById('s1').classList.replace('active','done');
+      document.getElementById('s2').classList.replace('active','done');
+      document.getElementById('s3').classList.add('done');
+      document.getElementById('formContainer').style.display = 'none';
+      document.getElementById('successScreen').classList.add('show');
+      UI.toast('Pengajuan berhasil dikirim! 🎉');
+    }, 800);
+  };
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  const maxSize = 2 * 1024 * 1024; // 2MB
+  const warn = document.getElementById('fileSizeWarn');
+
+  if (file.size > maxSize) {
+    warn.classList.add('show');
+    clearFile();
+    return;
+  }
+  warn.classList.remove('show');
+  
+  UI.compressImage(file, (compressedDataUrl) => {
+    selectedDataUrl = compressedDataUrl;
+    document.getElementById('imgPreview').src = selectedDataUrl;
+    document.getElementById('imgPreviewWrap').classList.add('show');
+    document.getElementById('uploadZone').style.display = 'none';
+    document.getElementById('fileInput').required = false; 
+  });
+}
+
+function clearFile() {
+  selectedDataUrl = null;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('fileInput').required = true;
+  document.getElementById('imgPreviewWrap').classList.remove('show');
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('fileSizeWarn').classList.remove('show');
+}
+
+function showPreview() {
+  const n = document.getElementById('fasilitas').value.trim();
+  const k = document.getElementById('kategori').value;
+  const d = document.getElementById('deskripsi').value.trim();
+  const t = document.getElementById('tanggal').value;
+
+  if(!n || !d) { UI.toast('Isi nama fasilitas dan deskripsi untuk preview','warning'); return; }
+
+  document.getElementById('pvName').textContent = n;
+  document.getElementById('pvKat').textContent = k;
+  document.getElementById('pvDesc').textContent = d;
+  document.getElementById('pvDate').textContent = UI.fmtDate(t);
+  
+  const imgWrap = document.getElementById('pvImgWrap');
+  if (selectedDataUrl) {
+    document.getElementById('pvImg').src = selectedDataUrl;
+    imgWrap.style.display = 'block';
+  } else {
+    imgWrap.style.display = 'none';
+  }
+  
+  document.getElementById('previewBox').classList.add('show');
+  document.getElementById('s2').classList.add('active');
+}
+
+function resetForm() {
+  document.getElementById('ajukanForm').reset();
+  document.getElementById('descCount').textContent = '0/500';
+  document.getElementById('previewBox').classList.remove('show');
+  clearFile();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Kirim Pengajuan';
+  
+  document.getElementById('successScreen').classList.remove('show');
+  document.getElementById('formContainer').style.display = 'block';
+  document.getElementById('s1').className='step active';
+  document.getElementById('s2').className='step';
+  document.getElementById('s3').className='step';
+  document.getElementById('tanggal').value = new Date().toISOString().slice(0,10);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Daftar Pengajuan – MAFACO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center;}
+    .filter-btn{
+      padding:6px 14px;border-radius:99px;border:1.5px solid var(--border);
+      background:var(--surface);color:var(--text-muted);font-size:12px;font-weight:600;
+      cursor:pointer;transition:all .2s;
+    }
+    .filter-btn:hover,.filter-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary);}
+    .search-wrap{position:relative;flex:1;min-width:180px;}
+    .search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;}
+    .search-wrap input{padding-left:36px;}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+    .facility-card{animation:fadeUp .3s ease both;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .vote-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 14px;border-radius:8px;border:1.5px solid var(--primary);
+      background:transparent;color:var(--primary);font-size:12px;font-weight:700;
+      cursor:pointer;transition:all .2s;
+    }
+    .vote-btn:hover{background:var(--primary);color:#fff;}
+    .vote-btn.voted{background:var(--primary-light);color:var(--primary);cursor:default;border-color:var(--primary);}
+    .vote-btn.voted:hover{background:var(--primary-light);color:var(--primary);}
+    .result-info{font-size:13px;color:var(--text-muted);margin-bottom:16px;}
+    .sort-select{padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;}
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar (dynamic by role) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=&quot;brand-icon&quot;>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span id="sidebarRoleLabel">Fasilitas Sekolah</span></div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">--</div>
+        <div class="user-info"><div class="name" id="sbName">Loading...</div><div class="role" id="sbRole">--</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title">Daftar Pengajuan</span>
+      </div>
+      <div class="topbar-right">
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+        <button class="btn btn-primary btn-sm" id="ajukanBtn" onclick="window.location.href='ajukan.html'" style="display:none;">
+          <i class="fas fa-plus"></i> Ajukan
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <h1>Daftar Pengajuan Fasilitas</h1>
+        <p>Lihat semua pengajuan dan berikan dukunganmu</p>
+      </div>
+
+      <!-- Filter & Search -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" class="form-control" id="searchInput" placeholder="Cari pengajuan..." oninput="renderCards()"/>
+        </div>
+        <select class="sort-select" id="sortSelect" onchange="renderCards()">
+          <option value="newest">Terbaru</option>
+          <option value="oldest">Terlama</option>
+          <option value="votes">Terbanyak Vote</option>
+        </select>
+      </div>
+
+      <div class="filter-bar" style="margin-top:-8px;">
+        <span class="filter-btn active" data-filter="all" onclick="setFilter('all')">Semua</span>
+        <span class="filter-btn" data-filter="pending" onclick="setFilter('pending')">⏳ Menunggu</span>
+        <span class="filter-btn" data-filter="approved" onclick="setFilter('approved')">✅ Disetujui</span>
+        <span class="filter-btn" data-filter="rejected" onclick="setFilter('rejected')">❌ Ditolak</span>
+        <span class="filter-btn" id="mineBtn" data-filter="mine" onclick="setFilter('mine')" style="display:none;">👤 Punya Saya</span>
+      </div>
+
+      <div class="result-info" id="resultInfo"></div>
+      <div class="card-grid" id="cardGrid"></div>
+    </main>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentUser, currentFilter='all';
+
+document.addEventListener('DOMContentLoaded', () => {
+  currentUser = Auth.me();
+  if (!currentUser) { window.location.href='login.html'; return; }
+
+  // Build sidebar nav
+  document.getElementById('sbName').textContent = currentUser.name;
+  document.getElementById('sbAvatar').textContent = currentUser.avatar;
+  if (currentUser.role==='siswa') {
+    document.getElementById('sbRole').textContent = 'Siswa · '+(currentUser.kelas||'');
+    document.getElementById('sidebarRoleLabel').textContent = 'Fasilitas Sekolah';
+    document.getElementById('ajukanBtn').style.display='';
+    document.getElementById('mineBtn').style.display='';
+    document.getElementById('sidebarNav').innerHTML = `
+      <div class="nav-section-label">Menu Utama</div>
+      <a class="nav-item" href="dashboard-siswa.html"><span class="nav-icon"><i class="fas fa-home"></i></span> Dashboard</a>
+      <a class="nav-item" href="ajukan.html"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Ajukan Fasilitas</a>
+      <a class="nav-item active" href="daftar-pengajuan.html"><span class="nav-icon"><i class="fas fa-list"></i></span> Daftar Pengajuan</a>
+      <a class="nav-item" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>`;
+  } else {
+    document.getElementById('sbRole').textContent = 'Admin Sarpras';
+    document.getElementById('sidebarRoleLabel').textContent = 'Admin Panel';
+    document.getElementById('sidebarNav').innerHTML = `
+      <div class="nav-section-label">Menu Admin</div>
+      <a class="nav-item" href="dashboard-admin.html"><span class="nav-icon"><i class="fas fa-tachometer-alt"></i></span> Dashboard</a>
+      <a class="nav-item active" href="daftar-pengajuan.html"><span class="nav-icon"><i class="fas fa-folder-open"></i></span> Semua Pengajuan</a>
+      <a class="nav-item" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>`;
+  }
+
+  // Check URL param
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('filter')==='mine') setFilter('mine');
+  else renderCards();
+});
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter===f));
+  renderCards();
+}
+
+function renderCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let data = DB.all();
+
+  if (currentFilter==='mine' && currentUser) data = data.filter(p=>p.pengajuId===currentUser.id);
+  else if (currentFilter!=='all') data = data.filter(p=>p.status===currentFilter);
+
+  if (q) data = data.filter(p=>
+    p.namaFasilitas.toLowerCase().includes(q)||
+    p.deskripsi.toLowerCase().includes(q)||
+    p.pengajuName.toLowerCase().includes(q)||
+    (p.kategori||'').toLowerCase().includes(q)
+  );
+
+  if (sort==='newest') data.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  else if (sort==='oldest') data.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  else if (sort==='votes') data.sort((a,b)=>b.votes.length-a.votes.length);
+
+  document.getElementById('resultInfo').textContent = `Menampilkan ${data.length} pengajuan`;
+
+  const grid = document.getElementById('cardGrid');
+  if (!data.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:60px 0;">
+      <div class="icon">📭</div><h3>Tidak ada pengajuan</h3>
+      <p>Belum ada pengajuan yang sesuai filter.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = data.map((p,i) => {
+    const hasVoted = currentUser && p.votes.includes(currentUser.id);
+    const canVote  = currentUser && currentUser.role==='siswa' && currentUser.id!==p.pengajuId;
+    const maxVotes = Math.max(...DB.all().map(x=>x.votes.length), 1);
+    const pct = Math.round(p.votes.length/maxVotes*100);
+    const isAdmin = currentUser && currentUser.role==='admin';
+
+    return `
+    <div class="facility-card" style="animation-delay:${i*0.04}s;">
+      <div class="facility-header">
+        <div class="facility-name">${UI.catIcon(p.kategori)} ${p.namaFasilitas}</div>
+        ${UI.badge(p.status)}
+      </div>
+      <div class="facility-meta">
+        <span class="category-tag">${p.kategori||'Lainnya'}</span>
+        <span style="font-size:11px;color:var(--text-muted);"><i class="fas fa-calendar" style="margin-right:3px;"></i>${UI.fmtDate(p.tanggal)}</span>
+      </div>
+      ${p.buktiFoto ? `<div style="margin-top:10px;margin-bottom:10px;"><img src="${p.buktiFoto}" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:zoom-in;" onclick="UI.openLightbox('${p.buktiFoto}')"/></div>` : ''}
+      <p class="facility-desc">${p.deskripsi}</p>
+      <div class="vote-bar-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:4px;">
+          <span>Dukungan</span><span>${p.votes.length} vote (${pct}%)</span>
+        </div>
+        <div class="vote-bar-bg"><div class="vote-bar" style="width:${pct}%"></div></div>
+      </div>
+      <div class="facility-footer" style="margin-top:12px;">
+        <div class="submitter"><i class="fas fa-user" style="font-size:11px;"></i> ${p.pengajuName}</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          ${isAdmin ? `
+            <button class="btn btn-success btn-sm btn-icon" title="Setujui" onclick="adminAction(${p.id},'approved')"><i class="fas fa-check"></i></button>
+            <button class="btn btn-danger btn-sm btn-icon" title="Tolak" onclick="adminAction(${p.id},'rejected')"><i class="fas fa-times"></i></button>
+            <button class="btn btn-ghost btn-sm btn-icon" title="Hapus" onclick="adminDelete(${p.id})"><i class="fas fa-trash"></i></button>
+          ` : canVote ? `
+            <button class="vote-btn ${hasVoted?'voted':''}" onclick="${hasVoted?'':`doVote(${p.id})`}" id="vbtn-${p.id}">
+              <i class="fas fa-thumbs-up"></i> ${hasVoted?'Didukung':'Dukung'} · ${p.votes.length}
+            </button>
+          ` : `<span style="font-size:12px;color:var(--text-muted);"><i class="fas fa-thumbs-up"></i> ${p.votes.length}</span>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function doVote(pid) {
+  if (!currentUser) return;
+  const res = DB.vote(pid, currentUser.id);
+  if (res.ok) { UI.toast(res.msg,'success'); renderCards(); }
+  else         { UI.toast(res.msg,'error'); }
+}
+
+async function adminAction(id, status) {
+  DB.update(id, {status});
+  UI.toast(status==='approved'?'Pengajuan disetujui ✅':'Pengajuan ditolak.','info');
+  renderCards();
+}
+
+async function adminDelete(id) {
+  const ok = await UI.confirm('Hapus pengajuan ini? Tindakan tidak dapat dibatalkan.');
+  if (!ok) return;
+  DB.del(id);
+  UI.toast('Pengajuan dihapus.','info');
+  renderCards();
+}
+</script>
+</body>
+</html>

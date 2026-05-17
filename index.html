@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MAFACO – Mantsani Facility Complaints</title>
+  <meta name="description" content="Platform digital pengajuan fasilitas MAN 2 Kota Kediri berbasis voting oleh siswa"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+    .hero { max-width:880px; width:100%; text-align:center; }
+    .hero-logo {
+      width:88px; height:88px; border-radius:24px;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      display:flex; align-items:center; justify-content:center;
+      font-size:40px; color:#fff; margin:0 auto 28px;
+      box-shadow:0 24px 64px rgba(14,165,233,.4);
+      animation:float 3s ease-in-out infinite;
+    }
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    .eyebrow {
+      display:inline-block; background:var(--primary-light); color:var(--primary);
+      padding:4px 16px; border-radius:99px; font-size:12px; font-weight:600; margin-bottom:18px;
+    }
+    .hero-title { font-size:clamp(28px,5vw,52px); font-weight:800; line-height:1.15; margin-bottom:18px; }
+    .hero-title .grad { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero-desc { font-size:16px; color:var(--text-muted); max-width:540px; margin:0 auto 40px; line-height:1.75; }
+    .cta-wrap { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:56px; }
+    .chips { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .chip {
+      display:flex; align-items:center; gap:8px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:12px; padding:10px 18px;
+      font-size:13px; font-weight:500; box-shadow:var(--shadow);
+      transition:transform .2s,box-shadow .2s;
+    }
+    .chip:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+    .chip .ci { font-size:20px; }
+    .dm-top { position:fixed; top:20px; right:20px; }
+    body { background:linear-gradient(135deg,#f8fafc 0%,#e0f2fe 50%,#eff6ff 100%); }
+    [data-theme="dark"] body,
+    [data-theme="dark"] { background:linear-gradient(135deg,#0f172a,#1e293b)!important; }
+    /* stats row */
+    .stats-row { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:48px; }
+    .stat-pill { text-align:center; }
+    .stat-pill .sp-num { font-size:32px; font-weight:800; color:var(--primary); }
+    .stat-pill .sp-lbl { font-size:12px; color:var(--text-muted); }
+    .divider-dot { width:4px; height:4px; border-radius:50%; background:var(--border); align-self:center; }
+  </style>
+</head>
+<body>
+  <div class="dm-top">
+    <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+  </div>
+
+  <div class="hero">
+    <div style="display:flex; justify-content:center; gap:24px; margin-bottom:28px;">
+      <img src="img/logo-m2kk.png" alt="M2KK" style="width:100px; height:100px; object-fit:contain; border-radius:16px; animation:float 3s ease-in-out infinite; filter:drop-shadow(0 10px 20px rgba(14,165,233,0.35));" onerror="this.style.display='none'"/>
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:100px; height:100px; object-fit:contain; border-radius:16px; animation:float 3s ease-in-out infinite 0.5s; filter:drop-shadow(0 10px 20px rgba(14,165,233,0.35));" onerror="this.style.display='none'"/>
+    </div>
+    <span class="eyebrow">✨ MAN 2 Kota Kediri</span>
+    <h1 class="hero-title">
+      MAFACO<br/>
+      <span class="grad">Mantsani Facility Complaints</span>
+    </h1>
+    <p class="hero-desc">
+      Platform digital resmi MAN 2 Kota Kediri untuk menyuarakan aspirasi, mengajukan kebutuhan, dan memantau perbaikan fasilitas madrasah secara transparan.
+    </p>
+
+    <div class="stats-row">
+      <div class="stat-pill">
+        <div class="sp-num" id="statTotal">0</div>
+        <div class="sp-lbl">Total Pengajuan</div>
+      </div>
+      <div class="divider-dot"></div>
+      <div class="stat-pill">
+        <div class="sp-num" id="statApproved">0</div>
+        <div class="sp-lbl">Disetujui</div>
+      </div>
+      <div class="divider-dot"></div>
+      <div class="stat-pill">
+        <div class="sp-num" id="statVotes">0</div>
+        <div class="sp-lbl">Total Vote</div>
+      </div>
+    </div>
+
+    <div class="cta-wrap">
+      <a href="login.html" class="btn btn-primary btn-xl">
+        <i class="fas fa-sign-in-alt"></i> Mulai Sekarang
+      </a>
+      <a href="login.html" class="btn btn-ghost btn-xl">
+        <i class="fas fa-info-circle"></i> Pelajari Lebih
+      </a>
+    </div>
+
+    <div class="chips">
+      <div class="chip"><span class="ci">📝</span> Ajukan Fasilitas</div>
+      <div class="chip"><span class="ci">👍</span> Sistem Voting</div>
+      <div class="chip"><span class="ci">🏆</span> Leaderboard</div>
+      <div class="chip"><span class="ci">📊</span> Dashboard Real-time</div>
+      <div class="chip"><span class="ci">🔒</span> Login Berbasis Role</div>
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const all = DB.all();
+      const totalVotes = all.reduce((s,p)=>s+p.votes.length,0);
+      animCount('statTotal', all.length);
+      animCount('statApproved', all.filter(p=>p.status==='approved').length);
+      animCount('statVotes', totalVotes);
+
+      function animCount(id, target) {
+        let cur = 0, el = document.getElementById(id);
+        const step = Math.max(1, Math.ceil(target/30));
+        const t = setInterval(()=>{ cur=Math.min(cur+step,target); el.textContent=cur; if(cur>=target)clearInterval(t); },40);
+      }
+    });
+  </script>
+</body>
+</html>

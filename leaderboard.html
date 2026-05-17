@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Leaderboard – MAFACO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .podium{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-bottom:36px;}
+    .podium-item{text-align:center;flex:1;max-width:180px;}
+    .podium-card{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:16px 16px 0 0;padding:20px 12px 14px;
+      box-shadow:var(--shadow-lg);transition:transform .3s;
+    }
+    .podium-card:hover{transform:translateY(-4px);}
+    .p1 .podium-card{border-top:3px solid #fbbf24;background:linear-gradient(180deg,#fffbeb,var(--surface));}
+    .p2 .podium-card{border-top:3px solid #9ca3af;}
+    .p3 .podium-card{border-top:3px solid #d97706;}
+    .podium-trophy{font-size:36px;margin-bottom:8px;display:block;}
+    .podium-name{font-size:13px;font-weight:700;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .podium-votes{font-size:22px;font-weight:800;color:var(--primary);}
+    .podium-lbl{font-size:10px;color:var(--text-muted);}
+    .podium-stand{
+      border-radius:0 0 8px 8px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;font-weight:800;color:#fff;
+    }
+    .p1 .podium-stand{height:70px;background:linear-gradient(135deg,#fbbf24,#f59e0b);}
+    .p2 .podium-stand{height:52px;background:linear-gradient(135deg,#9ca3af,#6b7280);}
+    .p3 .podium-stand{height:40px;background:linear-gradient(135deg,#d97706,#b45309);}
+    .lb-table{display:flex;flex-direction:column;gap:8px;}
+    .lb-row{
+      display:flex;align-items:center;gap:14px;
+      padding:14px 18px;border-radius:12px;
+      background:var(--surface);border:1px solid var(--border);
+      box-shadow:var(--shadow);transition:all .2s;
+    }
+    .lb-row:hover{transform:translateX(4px);box-shadow:var(--shadow-lg);}
+    .lb-num{
+      width:34px;height:34px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:800;flex-shrink:0;
+      background:var(--surface2);color:var(--text-muted);
+    }
+    .lb-info{flex:1;min-width:0;}
+    .lb-fname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .lb-sub{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;}
+    .lb-right{text-align:right;flex-shrink:0;}
+    .lb-vnum{font-size:20px;font-weight:800;color:var(--primary);}
+    .lb-vlbl{font-size:10px;color:var(--text-muted);}
+    .lb-bar{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px;width:80px;}
+    .lb-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),#6366f1);border-radius:99px;}
+    .top-strip{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+    .top-chip{
+      display:flex;align-items:center;gap:8px;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:10px;padding:12px 16px;flex:1;min-width:140px;
+      box-shadow:var(--shadow);
+    }
+    .tc-icon{font-size:24px;}
+    .tc-val{font-size:18px;font-weight:800;}
+    .tc-lbl{font-size:11px;color:var(--text-muted);}
+    .lb-animate{animation:slideIn .4s ease both;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.outerHTML='<div class=&quot;brand-icon&quot;>🏫</div>'"/>
+      <div class="brand-text"><h2>MAFACO</h2><span id="sidebarSub">Fasilitas Sekolah</span></div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar-circle" id="sbAvatar">--</div>
+        <div class="user-info"><div class="name" id="sbName">Loading...</div><div class="role" id="sbRole">--</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hamburger" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title">🏆 Leaderboard</span>
+      </div>
+      <div class="topbar-right">
+        <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <h1>🏆 Leaderboard Pengajuan</h1>
+        <p>Pengajuan fasilitas dengan dukungan terbanyak dari siswa</p>
+      </div>
+
+      <!-- Summary chips -->
+      <div class="top-strip" id="topStrip"></div>
+
+      <!-- Podium top 3 -->
+      <div class="podium" id="podium"></div>
+
+      <!-- Full list -->
+      <div class="card" style="padding:20px;">
+        <div style="font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+          <i class="fas fa-list-ol" style="color:var(--primary);"></i> Peringkat Lengkap
+        </div>
+        <div class="lb-table" id="lbTable"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.me();
+  if (!user) { window.location.href='login.html'; return; }
+
+  document.getElementById('sbName').textContent = user.name;
+  document.getElementById('sbAvatar').textContent = user.avatar;
+
+  if (user.role==='siswa') {
+    document.getElementById('sbRole').textContent = 'Siswa · '+(user.kelas||'');
+    document.getElementById('sidebarNav').innerHTML = `
+      <div class="nav-section-label">Menu Utama</div>
+      <a class="nav-item" href="dashboard-siswa.html"><span class="nav-icon"><i class="fas fa-home"></i></span> Dashboard</a>
+      <a class="nav-item" href="ajukan.html"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Ajukan Fasilitas</a>
+      <a class="nav-item" href="daftar-pengajuan.html"><span class="nav-icon"><i class="fas fa-list"></i></span> Daftar Pengajuan</a>
+      <a class="nav-item" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item active" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>`;
+  } else {
+    document.getElementById('sbRole').textContent = 'Admin Sarpras';
+    document.getElementById('sidebarSub').textContent = 'Admin Panel';
+    document.getElementById('sidebarNav').innerHTML = `
+      <div class="nav-section-label">Menu Admin</div>
+      <a class="nav-item" href="dashboard-admin.html"><span class="nav-icon"><i class="fas fa-tachometer-alt"></i></span> Dashboard</a>
+      <a class="nav-item" href="semua-pengajuan.html"><span class="nav-icon"><i class="fas fa-folder-open"></i></span> Semua Pengajuan</a>
+      <a class="nav-item active" href="leaderboard.html"><span class="nav-icon"><i class="fas fa-trophy"></i></span> Leaderboard</a>
+      <a class="nav-item" href="galeri.html"><span class="nav-icon"><i class="fas fa-images"></i></span> Galeri Foto</a>
+      <a class="nav-item" href="kelola-akun.html"><span class="nav-icon"><i class="fas fa-users"></i></span> Kelola Akun Siswa</a>`;
+  }
+
+  const lb = DB.leaderboard();
+  const totalVotes = lb.reduce((s,p)=>s+p.votes.length,0);
+  const maxV = lb[0]?.votes.length||1;
+
+  // Summary chips
+  document.getElementById('topStrip').innerHTML = `
+    <div class="top-chip"><span class="tc-icon">📋</span><div><div class="tc-val">${lb.length}</div><div class="tc-lbl">Total Pengajuan</div></div></div>
+    <div class="top-chip"><span class="tc-icon">👍</span><div><div class="tc-val">${totalVotes}</div><div class="tc-lbl">Total Vote</div></div></div>
+    <div class="top-chip"><span class="tc-icon">🥇</span><div><div class="tc-val">${lb[0]?.votes.length||0}</div><div class="tc-lbl">Vote Tertinggi</div></div></div>
+  `;
+
+  // Podium top 3
+  const trophies=['🥇','🥈','🥉'];
+  const order=[1,0,2]; // show 2nd, 1st, 3rd for podium height effect
+  const top3 = lb.slice(0,3);
+  if (top3.length) {
+    const podiumOrder = [top3[1]||null, top3[0], top3[2]||null].filter(Boolean);
+    const classes=['p2','p1','p3'];
+    const heights=['52','70','40'];
+    document.getElementById('podium').innerHTML = `
+      ${top3[1]?`<div class="podium-item p2" style="margin-top:40px;">
+        <div class="podium-card"><span class="podium-trophy">🥈</span>
+          <div class="podium-name">${top3[1].namaFasilitas}</div>
+          <div class="podium-votes">${top3[1].votes.length}</div>
+          <div class="podium-lbl">vote</div>
+        </div><div class="podium-stand" style="height:52px;">2</div></div>`:''}
+      <div class="podium-item p1">
+        <div class="podium-card"><span class="podium-trophy">🥇</span>
+          <div class="podium-name">${top3[0].namaFasilitas}</div>
+          <div class="podium-votes">${top3[0].votes.length}</div>
+          <div class="podium-lbl">vote</div>
+        </div><div class="podium-stand" style="height:70px;">1</div></div>
+      ${top3[2]?`<div class="podium-item p3" style="margin-top:60px;">
+        <div class="podium-card"><span class="podium-trophy">🥉</span>
+          <div class="podium-name">${top3[2].namaFasilitas}</div>
+          <div class="podium-votes">${top3[2].votes.length}</div>
+          <div class="podium-lbl">vote</div>
+        </div><div class="podium-stand" style="height:40px;">3</div></div>`:''}
+    `;
+  }
+
+  // Full table
+  if (!lb.length) {
+    document.getElementById('lbTable').innerHTML='<div class="empty-state"><div class="icon">🏆</div><h3>Belum ada data</h3></div>';
+    return;
+  }
+  document.getElementById('lbTable').innerHTML = lb.map((p,i) => {
+    const pct = Math.round(p.votes.length/maxV*100);
+    const rankClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
+    return `
+    <div class="lb-row lb-animate" style="animation-delay:${i*0.05}s;">
+      <div class="lb-num ${rankClass}">${i+1}</div>
+      <div class="lb-info">
+        <div class="lb-fname">${UI.catIcon(p.kategori)} ${p.namaFasilitas}</div>
+        <div class="lb-sub">
+          <span><i class="fas fa-user" style="font-size:10px;"></i> ${p.pengajuName}</span>
+          <span>${UI.badge(p.status)}</span>
+          <span style="font-size:11px;"><i class="fas fa-calendar" style="margin-right:2px;"></i>${UI.fmtDate(p.tanggal)}</span>
+        </div>
+      </div>
+      <div class="lb-right">
+        <div class="lb-vnum">${p.votes.length}</div>
+        <div class="lb-vlbl">vote</div>
+        <div class="lb-bar"><div class="lb-bar-fill" style="width:${pct}%;"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+});
+</script>
+</body>
+</html>

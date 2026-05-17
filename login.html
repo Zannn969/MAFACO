@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Login – MAFACO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body{margin:0;padding:0;}
+    .login-page{min-height:100vh;display:flex;}
+    .login-left{
+      flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:48px 40px;
+      background:linear-gradient(160deg,var(--secondary) 0%,var(--primary) 100%);
+      color:#fff;
+    }
+    .login-left .ill{font-size:90px;animation:float 3s ease-in-out infinite;margin-bottom:24px;}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    .login-left h2{font-size:26px;font-weight:800;margin-bottom:10px;text-align:center;}
+    .login-left p{opacity:.85;text-align:center;line-height:1.7;max-width:280px;font-size:14px;}
+    .dots{display:flex;gap:8px;margin-top:32px;}
+    .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);}
+    .dot.a{background:#fff;width:24px;}
+    .login-right{
+      flex:1;display:flex;align-items:center;justify-content:center;
+      padding:48px 40px;background:var(--bg);
+    }
+    .login-card{max-width:400px;width:100%;}
+    .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);font-size:13px;margin-bottom:28px;transition:color .2s;}
+    .back-link:hover{color:var(--primary);}
+    .login-card h1{font-size:26px;font-weight:800;margin-bottom:6px;}
+    .login-card .sub{color:var(--text-muted);font-size:13px;margin-bottom:28px;}
+    .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+    .role-opt{
+      border:2px solid var(--border);border-radius:10px;
+      padding:12px 8px;text-align:center;cursor:pointer;
+      transition:all .2s;background:var(--surface);
+    }
+    .role-opt:hover{border-color:var(--primary);background:var(--primary-light);}
+    .role-opt.sel{border-color:var(--primary);background:var(--primary-light);color:var(--primary);}
+    .role-opt .ri{font-size:26px;display:block;margin-bottom:6px;}
+    .role-opt .rl{font-size:12px;font-weight:600;}
+    .role-opt.sel .rl{color:var(--primary);}
+    .sec-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;}
+    .iw{position:relative;}
+    .iw i.il{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;}
+    .iw .form-control{padding-left:40px;}
+    .iw .pw-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;padding:0;}
+    .err-box{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;font-size:13px;color:#991b1b;margin-bottom:16px;display:none;align-items:center;gap:8px;}
+    .err-box.show{display:flex;}
+    .demo-box{background:var(--primary-light);border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;margin-top:16px;font-size:12px;color:var(--primary);}
+    .demo-box b{display:block;font-size:13px;margin-bottom:6px;}
+    .demo-row{display:flex;flex-direction:column;gap:4px;}
+    .demo-item{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;border-radius:4px;}
+    .demo-item:hover{opacity:.7;}
+    .demo-badge{background:rgba(59,130,246,.15);border-radius:4px;padding:1px 6px;font-weight:600;}
+    @media(max-width:640px){.login-left{display:none;}.login-right{padding:28px 20px;}}
+  </style>
+</head>
+<body>
+<div class="login-page">
+  <!-- Left Panel -->
+  <div class="login-left">
+    <img src="img/logo-mafaco.jpg" alt="MAFACO" style="width:140px;margin-bottom:24px;filter:drop-shadow(0 15px 25px rgba(0,0,0,0.25));" onerror="this.outerHTML='<div class=\'ill\'>🏢</div>'"/>
+    <h2>MAFACO</h2>
+    <p style="font-weight:600; font-size:16px; margin-bottom:12px; opacity: 1;">Mantsani Facility Complaints</p>
+    <p>Sistem Pengaduan dan Pengajuan Fasilitas MAN 2 Kota Kediri. Suarakan aspirasimu untuk madrasah yang lebih baik dan nyaman.</p>
+    <div class="dots"><div class="dot a"></div><div class="dot"></div><div class="dot"></div></div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="login-right">
+    <div class="login-card">
+      <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</a>
+      <h1>Selamat Datang 👋</h1>
+      <p class="sub">Masuk sesuai role Anda untuk melanjutkan</p>
+
+      <div class="err-box" id="errBox"><i class="fas fa-exclamation-circle"></i> <span id="errMsg"></span></div>
+
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Nama</label>
+          <div class="iw">
+            <i class="fas fa-user il"></i>
+            <input type="text" id="nama" class="form-control" placeholder="Masukkan nama lengkap..." required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">NISN</label>
+          <div class="iw">
+            <i class="fas fa-id-card il"></i>
+            <input type="text" id="nisn" class="form-control" placeholder="Masukkan NISN..." required/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:22px;">
+          <label class="form-label">Password</label>
+          <div class="iw">
+            <i class="fas fa-lock il"></i>
+            <input type="password" id="password" class="form-control" placeholder="Masukkan password..." required/>
+            <button type="button" class="pw-eye" id="pwEye" onclick="togglePw()"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+  function togglePw() {
+    const inp = document.getElementById('password');
+    const ico = document.querySelector('#pwEye i');
+    const isText = inp.type==='text';
+    inp.type = isText ? 'password' : 'text';
+    ico.className = isText ? 'fas fa-eye' : 'fas fa-eye-slash';
+  }
+
+  function showErr(msg) {
+    const box = document.getElementById('errBox');
+    document.getElementById('errMsg').textContent = msg;
+    box.classList.add('show');
+    setTimeout(() => box.classList.remove('show'), 4000);
+  }
+
+  function doLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
+
+    setTimeout(() => {
+      const nama = document.getElementById('nama').value.trim();
+      const nisn = document.getElementById('nisn').value.trim();
+      const p = document.getElementById('password').value;
+      const res = Auth.login(nama, nisn, p);
+      if (res.ok) {
+        btn.innerHTML = '<i class="fas fa-check"></i> Berhasil!';
+        btn.style.background = '#10b981';
+        setTimeout(() => {
+          window.location.href = res.user.role==='admin' ? 'dashboard-admin.html' : 'dashboard-siswa.html';
+        }, 600);
+      } else {
+        showErr(res.msg);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Masuk';
+      }
+    }, 800);
+  }
+</script>
+</body>
+</html>
